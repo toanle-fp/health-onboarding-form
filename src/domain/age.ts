@@ -34,3 +34,16 @@ export function toIsoDate(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0')
   return `${date.getFullYear()}-${month}-${day}`
 }
+
+const LONG_DATE = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
+/** `1996-05-20` → `20 May 1996`. Returns the input unchanged when it is not a YYYY-MM-DD date. */
+export function formatIsoDate(isoDate: string): string {
+  const match = ISO_DATE.exec(isoDate)
+  if (!match) return isoDate
+  return LONG_DATE.format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+}
