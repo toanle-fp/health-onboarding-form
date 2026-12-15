@@ -47,7 +47,14 @@ function findFirstError(errors: FieldErrors<RegistrationFormValues>) {
   return null
 }
 
-export function OnboardingWizard() {
+interface OnboardingWizardProps {
+  /** Account details to start from. Ignored when a draft is restored, which already has them. */
+  prefill?: Pick<RegistrationFormValues, 'firstName' | 'lastName' | 'email'>
+}
+
+export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
+  // What an untouched form holds: never saved as a draft, and what Start over goes back to.
+  const [pristine] = useState<RegistrationFormValues>(() => ({ ...EMPTY_REGISTRATION, ...prefill }))
   // Read once, before the form is created, so a refresh lands on the same step with the same values.
   const [draft] = useState(() => loadDraft(getSessionStorage()))
   const [showRestoredNotice, setShowRestoredNotice] = useState(draft !== null)
@@ -65,7 +72,7 @@ export function OnboardingWizard() {
   )
 
   const form = useForm<RegistrationFormValues, unknown, RegistrationData>({
-    defaultValues: draft ? { ...EMPTY_REGISTRATION, ...draft.values } : EMPTY_REGISTRATION,
+    defaultValues: draft ? { ...EMPTY_REGISTRATION, ...draft.values } : pristine,
     resolver,
     mode: 'onTouched',
     reValidateMode: 'onChange',
@@ -75,7 +82,7 @@ export function OnboardingWizard() {
   })
   const { isSubmitting } = form.formState
 
-  const { discard } = useDraftPersistence(form, nav)
+  const { discard } = useDraftPersistence(form, nav, pristine)
 
   // Move focus to the new step's heading so keyboard and screen-reader users know where they are,
   // or to the field with the error when the final submit sent the member back to fix it.
@@ -180,7 +187,7 @@ export function OnboardingWizard() {
   function handleStartOver() {
     if (!window.confirm(START_OVER_CONFIRMATION)) return
     clearDraft(getSessionStorage())
-    form.reset(EMPTY_REGISTRATION)
+    form.reset(pristine)
     nav.reset()
     setShowRestoredNotice(false)
     setSubmitError(null)

@@ -21,25 +21,27 @@ function isDeepEqual(a: unknown, b: unknown): boolean {
   return false
 }
 
-const { termsAccepted: _emptyTerms, ...EMPTY_DRAFT_VALUES } = EMPTY_REGISTRATION
-
 /**
  * Keeps a draft of the form in sessionStorage so a refresh never loses progress:
  * debounced on every change, and immediately on step change, on pagehide and on unmount.
- * An untouched form on the first step is never saved. discard() deletes the draft and stops
+ * An untouched form on the first step (still equal to `pristine`, e.g. empty or only the
+ * account details) is never saved. discard() deletes the draft and stops
  * all later saves for the life of the hook (used after a successful submit).
  */
 export function useDraftPersistence(
   form: UseFormReturn<RegistrationFormValues, unknown, RegistrationData>,
   nav: WizardPosition,
+  pristine: RegistrationFormValues = EMPTY_REGISTRATION,
 ): { flush(): void; discard(): void } {
   const navRef = useRef(nav)
   const discardedRef = useRef(false)
   const timerRef = useRef<number | undefined>(undefined)
+  const pristineRef = useRef(pristine)
 
   // Layout effect: the step is up to date before any timer or pagehide can read it.
   useLayoutEffect(() => {
     navRef.current = { index: nav.index, maxVisitedIndex: nav.maxVisitedIndex }
+    pristineRef.current = pristine
   })
 
   const flush = useCallback(() => {
@@ -50,7 +52,8 @@ export function useDraftPersistence(
     const storage = getSessionStorage()
     const { termsAccepted: _terms, ...values } = form.getValues()
     const { index, maxVisitedIndex } = navRef.current
-    if (index === 0 && isDeepEqual(values, EMPTY_DRAFT_VALUES)) {
+    const { termsAccepted: _pristineTerms, ...pristineValues } = pristineRef.current
+    if (index === 0 && isDeepEqual(values, pristineValues)) {
       clearDraft(storage)
       return
     }
