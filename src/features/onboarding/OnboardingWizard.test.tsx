@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -69,6 +69,27 @@ describe('OnboardingWizard', () => {
     await user.type(screen.getByLabelText('Phone'), '04')
 
     expect(screen.queryByText('Enter a valid Australian phone number')).not.toBeInTheDocument()
+  })
+
+  it('moves one step on a double-click of Next, with no errors on the new step', async () => {
+    const user = setup()
+    await fillPersonalDetails(user)
+    await user.dblClick(screen.getByRole('button', { name: 'Next' }))
+
+    expect(stepHeading()).toHaveTextContent('Emergency contact')
+    expect(screen.queryByText("Enter your emergency contact's name")).not.toBeInTheDocument()
+  })
+
+  it('moves one step when two submits arrive before the first finishes', async () => {
+    const user = setup()
+    await fillPersonalDetails(user)
+    const form = screen.getByRole('form')
+    await act(async () => {
+      fireEvent.submit(form)
+      fireEvent.submit(form)
+    })
+
+    expect(stepHeading()).toHaveTextContent('Emergency contact')
   })
 
   it('Back keeps values and does not validate', async () => {

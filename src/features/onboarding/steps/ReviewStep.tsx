@@ -51,6 +51,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+// A step can be left incomplete (e.g. switching billing period clears the tier); the final
+// submit still catches it, but Review should not look complete when it is not.
+const NOT_SELECTED = 'Not selected'
+
 const conditionName = (id: string) =>
   HEALTH_CONDITIONS.find((condition) => condition.id === id)?.name ?? id
 
@@ -80,17 +84,21 @@ export function ReviewStep({ onEdit }: ReviewStepProps) {
 
       <ReviewSection step="emergency" onEdit={onEdit} disabled={isSubmitting}>
         <Row label="Name">{values.emergencyContact.name}</Row>
-        <Row label="Relationship">{values.emergencyContact.relationship}</Row>
+        <Row label="Relationship">{values.emergencyContact.relationship || NOT_SELECTED}</Row>
         <Row label="Phone">{values.emergencyContact.phone}</Row>
       </ReviewSection>
 
       <ReviewSection step="health" onEdit={onEdit} disabled={isSubmitting}>
         <Row label="Conditions">
-          <ul>
-            {values.healthConditionIds.map((id) => (
-              <li key={id}>{conditionName(id)}</li>
-            ))}
-          </ul>
+          {values.healthConditionIds.length === 0 ? (
+            NOT_SELECTED
+          ) : (
+            <ul>
+              {values.healthConditionIds.map((id) => (
+                <li key={id}>{conditionName(id)}</li>
+              ))}
+            </ul>
+          )}
         </Row>
         {needsMedicalClearance(values.healthConditionIds) && (
           <Row label="Medical clearance">Will provide before the first session</Row>
@@ -99,8 +107,8 @@ export function ReviewStep({ onEdit }: ReviewStepProps) {
       </ReviewSection>
 
       <ReviewSection step="membership" onEdit={onEdit} disabled={isSubmitting}>
-        <Row label="Membership">{tier?.name}</Row>
-        <Row label="Price">{tier && formatPrice(tier)}</Row>
+        <Row label="Membership">{tier?.name ?? NOT_SELECTED}</Row>
+        <Row label="Price">{tier ? formatPrice(tier) : '—'}</Row>
       </ReviewSection>
 
       <CheckboxField

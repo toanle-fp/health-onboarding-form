@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { login } from '../assets/auth'
+import { RegistrationError, submitRegistration } from './api/registration'
 import App from './App'
 import { DRAFT_KEY, saveDraft } from './features/onboarding/draftStorage'
 import { STEPS } from './features/onboarding/steps'
@@ -13,11 +14,48 @@ vi.mock('../assets/auth', async (importOriginal) => {
   return { ...actual, login: vi.fn() }
 })
 
+vi.mock('./api/registration', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./api/registration')>()
+  return { ...actual, submitRegistration: vi.fn() }
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe('App', () => {
+  it('disables Log out while the registration is being sent', async () => {
+    vi.mocked(submitRegistration).mockReturnValue(new Promise(() => {}))
+    seedAuthToken()
+    const { termsAccepted: _terms, ...values } = validRegistration
+    saveDraft(sessionStorage, { version: 1, stepIndex: 4, maxVisitedIndex: 4, values })
+    const user = userEvent.setup()
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'I agree to the membership terms and conditions' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Submit registration' }))
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+  })
+
+  it('enables Log out again when the registration fails', async () => {
+    vi.mocked(submitRegistration).mockRejectedValue(new RegistrationError('Try again later'))
+    seedAuthToken()
+    const { termsAccepted: _terms, ...values } = validRegistration
+    saveDraft(sessionStorage, { version: 1, stepIndex: 4, maxVisitedIndex: 4, values })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'I agree to the membership terms and conditions' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Submit registration' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again later')
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+  })
+
   it('renders the sign-up heading', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: 'Join the gym' })).toBeInTheDocument()

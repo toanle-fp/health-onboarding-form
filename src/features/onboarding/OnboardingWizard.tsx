@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import {
   FormProvider,
   get,
@@ -50,9 +50,11 @@ function findFirstError(errors: FieldErrors<RegistrationFormValues>) {
 interface OnboardingWizardProps {
   /** Account details to start from. Ignored when a draft is restored, which already has them. */
   prefill?: Pick<RegistrationFormValues, 'firstName' | 'lastName' | 'email'>
+  /** Tells the page when a registration is being sent, so it can freeze its own controls. */
+  onSubmittingChange?(submitting: boolean): void
 }
 
-export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
+export function OnboardingWizard({ prefill, onSubmittingChange }: OnboardingWizardProps = {}) {
   // What an untouched form holds: never saved as a draft, and what Start over goes back to.
   const [pristine] = useState<RegistrationFormValues>(() => ({ ...EMPTY_REGISTRATION, ...prefill }))
   // Read once, before the form is created, so a refresh lands on the same step with the same values.
@@ -82,6 +84,12 @@ export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
   })
   const { isSubmitting } = form.formState
 
+  useEffect(() => {
+    onSubmittingChange?.(isSubmitting)
+  }, [isSubmitting, onSubmittingChange])
+  // If the wizard goes away mid-submit (e.g. a crash), the page must not stay frozen.
+  useEffect(() => () => onSubmittingChange?.(false), [onSubmittingChange])
+
   const { discard } = useDraftPersistence(form, nav, pristine)
 
   // Move focus to the new step's heading so keyboard and screen-reader users know where they are,
@@ -102,6 +110,7 @@ export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
   // isSubmitting only disables the button after a re-render; this blocks a second submit
   // that arrives before then (a double click, or Enter pressed straight after a click).
   const submittingRef = useRef(false)
+  const advancingRef = useRef(false)
 
   /**
    * Validates only the current step. Uses trigger() rather than handleSubmit() so the form is
@@ -142,10 +151,23 @@ export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
     nav.goTo(firstError.index)
   }
 
+  // The second click of a double-click would press Next again on the step that just opened
+  // and show all of its errors at once. Keyboard presses (detail 0) are not affected.
+  function handleSubmitButtonClick(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail > 1) event.preventDefault()
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!nav.isLast) {
-      if (await isCurrentStepValid()) nav.next()
+      // A second Next before the first has validated would move two steps and skip one.
+      if (advancingRef.current) return
+      advancingRef.current = true
+      try {
+        if (await isCurrentStepValid()) nav.next()
+      } finally {
+        advancingRef.current = false
+      }
       return
     }
     if (submittingRef.current) return
@@ -250,7 +272,12 @@ export function OnboardingWizard({ prefill }: OnboardingWizardProps = {}) {
                 Back
               </Button>
             )}
-            <Button type="submit" className="ml-auto" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="ml-auto"
+              disabled={isSubmitting}
+              onClick={handleSubmitButtonClick}
+            >
               {!nav.isLast ? 'Next' : isSubmitting ? 'Submitting…' : 'Submit registration'}
             </Button>
           </div>
