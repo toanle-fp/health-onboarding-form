@@ -1,11 +1,24 @@
+# Dependencies and build output
 node_modules/
 dist/
+dist-ssr/
 build/
 coverage/
+*.local
+
+# Logs
+*.log
+
+# Environment
 .env
 .env.*
 !.env.example
-*.log
-.DS_Store
-.vscode/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
 .idea/
+.DS_Store
+
+# Local tooling scratch
+.superpowers/
