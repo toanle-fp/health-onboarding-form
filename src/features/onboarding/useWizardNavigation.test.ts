@@ -46,3 +46,12 @@ describe('useWizardNavigation', () => {
     expect(result.current.index).toBe(3)
   })
 })
+
+describe('useWizardNavigation reset', () => {
+  it('goes back to the first step and forgets visited steps', () => {
+    const { result } = renderHook(() => useWizardNavigation(5, { index: 3, maxVisitedIndex: 3 }))
+    act(() => result.current.reset())
+    expect(result.current.index).toBe(0)
+    expect(result.current.maxVisitedIndex).toBe(0)
+  })
+})

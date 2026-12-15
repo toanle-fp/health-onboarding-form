@@ -11,6 +11,8 @@ export interface WizardNavigation extends WizardPosition {
   next(): void
   back(): void
   goTo(index: number): void
+  /** Back to the first step, forgetting which steps were visited. */
+  reset(): void
 }
 
 export function useWizardNavigation(
@@ -36,6 +38,10 @@ export function useWizardNavigation(
     )
   }, [])
 
+  const reset = useCallback(() => {
+    setPosition({ index: 0, maxVisitedIndex: 0 })
+  }, [])
+
   return {
     ...position,
     isFirst: position.index === 0,
@@ -43,5 +49,6 @@ export function useWizardNavigation(
     next,
     back,
     goTo,
+    reset,
   }
 }
