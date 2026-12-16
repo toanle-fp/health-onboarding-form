@@ -147,4 +147,3 @@ Other calls worth knowing: oxlint replaces ESLint (the current Vite template shi
 - End-to-end tests with Playwright.
 - A "Back to review" shortcut after editing a step from Review.
 - A parent or guardian flow for members under 16.
-- A CI workflow (lint, typecheck, test, build) on every pull request.
