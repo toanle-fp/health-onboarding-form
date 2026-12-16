@@ -136,6 +136,8 @@ export const registrationSchema = z
 
 export type RegistrationFormValues = z.input<typeof registrationSchema>
 export type RegistrationData = z.output<typeof registrationSchema>
+/** The account details the wizard can start step 1 from. */
+export type RegistrationPrefill = Pick<RegistrationFormValues, 'firstName' | 'lastName' | 'email'>
 
 const STEP_SCHEMAS = {
   personal: z.object(personalShape),

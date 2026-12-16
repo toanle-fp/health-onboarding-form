@@ -1,10 +1,8 @@
 import type { User } from '../../../assets/auth'
-import type { RegistrationFormValues } from '../onboarding/schema'
-
-export type AccountPrefill = Pick<RegistrationFormValues, 'firstName' | 'lastName' | 'email'>
+import type { RegistrationPrefill } from '../onboarding/schema'
 
 /** The account's details as a starting point for step 1. The name is split on the first space. */
-export function toPrefill(user: User): AccountPrefill {
+export function toPrefill(user: User): RegistrationPrefill {
   const name = user.name.trim()
   const firstSpace = name.indexOf(' ')
   return {

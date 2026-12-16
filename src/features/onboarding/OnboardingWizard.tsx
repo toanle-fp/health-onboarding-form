@@ -23,6 +23,7 @@ import {
   getStepSchema,
   type RegistrationData,
   type RegistrationFormValues,
+  type RegistrationPrefill,
   type StepId,
 } from './schema'
 import { Stepper } from './Stepper'
@@ -49,7 +50,7 @@ function findFirstError(errors: FieldErrors<RegistrationFormValues>) {
 
 interface OnboardingWizardProps {
   /** Account details to start from. Ignored when a draft is restored, which already has them. */
-  prefill?: Pick<RegistrationFormValues, 'firstName' | 'lastName' | 'email'>
+  prefill?: RegistrationPrefill
   /** Tells the page when a registration is being sent, so it can freeze its own controls. */
   onSubmittingChange?(submitting: boolean): void
 }

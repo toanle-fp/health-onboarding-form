@@ -88,7 +88,7 @@ src/
   data/catalog.ts              typed, validated access to assets/
   domain/                      age, phone, name and health rules (plain functions)
   lib/reportError.ts           the one place errors leave the app
-  features/auth/               LoginPage (mock sign-in), prefill from the account
+  features/auth/               LoginPage (mock sign-in), session.ts (token storage), prefill from the account
   features/onboarding/
     schema.ts                  zod schemas, types, defaults
     steps.ts, stepTitles.ts    step list

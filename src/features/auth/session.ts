@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { getCurrentUser, type User } from '../../../assets/auth'
 
 /** The key assets/auth.ts getCurrentUser() reads. */
-export const AUTH_TOKEN_KEY = 'auth_token'
+const AUTH_TOKEN_KEY = 'auth_token'
 
 // Only the fields the app reads. A token from another app on the same origin, or an older
 // shape, must not crash the page on every load.
