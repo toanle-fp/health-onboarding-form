@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { FieldPath } from 'react-hook-form'
 import type { RegistrationFormValues, StepId } from './schema'
 import { EmergencyContactStep } from './steps/EmergencyContactStep'
+import { HealthStep } from './steps/HealthStep'
 import { PersonalDetailsStep } from './steps/PersonalDetailsStep'
 
 export interface StepDefinition {
@@ -31,7 +32,7 @@ export const STEPS: readonly StepDefinition[] = [
   {
     id: 'health',
     title: 'Your health',
-    Component: Placeholder,
+    Component: HealthStep,
     fields: ['healthConditionIds', 'medicalClearanceAcknowledged', 'healthNotes'],
   },
   {
