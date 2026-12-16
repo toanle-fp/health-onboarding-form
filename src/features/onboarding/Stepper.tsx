@@ -6,9 +6,11 @@ interface StepperProps {
   index: number
   maxVisitedIndex: number
   onSelect(index: number): void
+  /** Freezes navigation, e.g. while the registration is being submitted. */
+  disabled?: boolean
 }
 
-export function Stepper({ steps, index, maxVisitedIndex, onSelect }: StepperProps) {
+export function Stepper({ steps, index, maxVisitedIndex, onSelect, disabled }: StepperProps) {
   return (
     <nav aria-label="Sign-up progress">
       <ol className="flex gap-2">
@@ -42,7 +44,8 @@ export function Stepper({ steps, index, maxVisitedIndex, onSelect }: StepperProp
                 <button
                   type="button"
                   onClick={() => onSelect(i)}
-                  className="flex items-center gap-2 rounded-md text-left text-brand-dark underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+                  disabled={disabled}
+                  className="flex items-center gap-2 rounded-md text-left text-brand-dark underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline"
                 >
                   {content}
                 </button>

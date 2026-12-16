@@ -7,9 +7,10 @@ import { describedBy } from './fieldStyles'
 interface CheckboxFieldProps {
   name: FieldPath<RegistrationFormValues>
   label: ReactNode
+  disabled?: boolean
 }
 
-export function CheckboxField({ name, label }: CheckboxFieldProps) {
+export function CheckboxField({ name, label, disabled }: CheckboxFieldProps) {
   const { register, getFieldState, formState } = useFormContext<RegistrationFormValues>()
   const { error } = getFieldState(name, formState)
   const errorId = `${name}-error`
@@ -24,6 +25,8 @@ export function CheckboxField({ name, label }: CheckboxFieldProps) {
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy(error && errorId)}
           {...register(name)}
+          // Native attribute only: register(name, { disabled }) would drop the value.
+          disabled={disabled}
         />
         <label htmlFor={name} className="text-base text-ink">
           {label}
