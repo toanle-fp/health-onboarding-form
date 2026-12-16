@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RegistrationError, submitRegistration } from '../../api/registration'
@@ -59,6 +59,18 @@ describe('OnboardingWizard submit', () => {
     expect(submit).toHaveBeenCalledTimes(1)
     expect(submitButton()).toBeDisabled()
     expect(submitButton()).toHaveTextContent('Submitting…')
+  })
+
+  it('calls the API once when two submits arrive in the same tick', async () => {
+    submit.mockReturnValue(new Promise(() => {}))
+    const { user } = renderAtReview()
+    await user.click(screen.getByRole('checkbox', { name: TERMS }))
+    const form = screen.getByRole('form')
+    await act(async () => {
+      fireEvent.submit(form)
+      fireEvent.submit(form)
+    })
+    expect(submit).toHaveBeenCalledTimes(1)
   })
 
   it('freezes every way to change or leave the form while submitting', async () => {

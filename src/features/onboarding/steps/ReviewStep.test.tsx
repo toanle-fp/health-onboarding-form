@@ -54,6 +54,19 @@ describe('ReviewStep', () => {
     ).toBeInTheDocument()
   })
 
+  it('says "Not selected" for an empty choice instead of a blank row', () => {
+    renderReview({
+      healthConditionIds: [],
+      membershipTierId: '',
+      emergencyContact: { ...validRegistration.emergencyContact, relationship: '' },
+    })
+    expect(within(section('Emergency contact')).getByText('Not selected')).toBeInTheDocument()
+    expect(within(section('Your health')).getByText('Not selected')).toBeInTheDocument()
+    const membership = section('Choose a membership')
+    expect(within(membership).getByText('Not selected')).toBeInTheDocument()
+    expect(within(membership).getByText('—')).toBeInTheDocument()
+  })
+
   it('opens the step to edit', async () => {
     const { user, onEdit } = renderReview()
     await user.click(screen.getByRole('button', { name: 'Edit Your health' }))

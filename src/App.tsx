@@ -16,6 +16,8 @@ function clearSavedDraft() {
 
 function App() {
   const [user, setUser] = useState<User | null>(readSignedInUser)
+  // Log out must wait for a registration in flight, or the member never sees its outcome.
+  const [submitting, setSubmitting] = useState(false)
 
   // The draft belongs to the signed-in member. This runs after the wizard has unmounted
   // (its unmount saves the draft one last time), so nothing is left behind after Log out.
@@ -45,7 +47,12 @@ function App() {
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Join the gym</h1>
         {user && (
-          <Button variant="secondary" onClick={handleLogout} className="px-3 py-1 text-sm">
+          <Button
+            variant="secondary"
+            onClick={handleLogout}
+            disabled={submitting}
+            className="px-3 py-1 text-sm"
+          >
             Log out
           </Button>
         )}
@@ -54,7 +61,7 @@ function App() {
         // Runs onReset after the crashed wizard has unmounted (and flushed its draft), so the
         // fresh wizard starts empty and a draft that keeps crashing cannot trap the member.
         <ErrorBoundary onReset={clearSavedDraft}>
-          <OnboardingWizard prefill={toPrefill(user)} />
+          <OnboardingWizard prefill={toPrefill(user)} onSubmittingChange={setSubmitting} />
         </ErrorBoundary>
       ) : (
         <LoginPage onLogin={setUser} />
