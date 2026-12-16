@@ -99,7 +99,7 @@ export function MembershipStep() {
                       {tier.name}
                     </span>
                     {tier.popular && (
-                      <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">
+                      <span className="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white">
                         Most popular
                       </span>
                     )}

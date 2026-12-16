@@ -82,7 +82,7 @@ Next uses `trigger()` rather than `handleSubmit()`. `handleSubmit()` marks the f
 ```
 src/
   api/registration.ts          mock submit
-  components/form/             TextField, SelectField, CheckboxField, FieldError
+  components/form/             TextField, SelectField, CheckboxField, FieldError, FormAlert
   components/ui/Button.tsx
   components/ErrorBoundary.tsx
   data/catalog.ts              typed, validated access to assets/
@@ -125,10 +125,10 @@ Other calls worth knowing: oxlint replaces ESLint (the current Vite template shi
 ## Accessibility
 
 - Every input has a visible `<label>`. Checkbox and radio groups use `<fieldset>` and `<legend>`.
-- Errors are linked with `aria-invalid` and `aria-describedby`, so they are read with the field. The submit failure uses `role="alert"`.
-- Focus moves to the step heading on every step change, to the first invalid field when Next fails, to the field with the error when the final submit sends the member back, and to the heading of the success screen.
+- Errors are linked with `aria-invalid` and `aria-describedby`, so they are read with the field. A failed sign-in or registration shows a `role="alert"` message.
+- Focus moves to the step heading on every step change, to the first invalid field when Next fails, to the field with the error when the final submit sends the member back, to the error message when sign-in or the registration fails (the pressed button is disabled while the request runs), and to the heading of the success screen.
 - The whole flow works with the keyboard: Tab, Space on checkboxes and radios, arrow keys inside radio groups, Enter to go Next.
-- The stepper marks the current step with `aria-current="step"`, and its buttons are named "Step N: Title", with "(not started)" for steps not yet reached.
+- The stepper marks the current step with `aria-current="step"`, and its buttons are named "Step N: Title", with "(not started)" for steps not yet reached. Visually, steps the member has moved past show a tick, the furthest step reached shows an outlined number, and lines between the steps fill in as the member goes.
 
 ## Production considerations
 

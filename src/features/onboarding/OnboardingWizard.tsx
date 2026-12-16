@@ -14,6 +14,7 @@ import {
   submitRegistration,
   type RegistrationResult,
 } from '../../api/registration'
+import { FormAlert } from '../../components/form/FormAlert'
 import { Button } from '../../components/ui/Button'
 import { reportError } from '../../lib/reportError'
 import { clearDraft, getSessionStorage, loadDraft } from './draftStorage'
@@ -62,6 +63,9 @@ export function OnboardingWizard({ prefill, onSubmittingChange }: OnboardingWiza
   const [draft] = useState(() => loadDraft(getSessionStorage()))
   const [showRestoredNotice, setShowRestoredNotice] = useState(draft !== null)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // The alert's key: each failure mounts a new alert, which takes focus even when the message
+  // is the same as last time.
+  const [failedAttempts, setFailedAttempts] = useState(0)
   const [registration, setRegistration] = useState<Registration | null>(null)
   const nav = useWizardNavigation(
     STEPS.length,
@@ -137,6 +141,7 @@ export function OnboardingWizard({ prefill, onSubmittingChange }: OnboardingWiza
         reportError(error)
         setSubmitError(REGISTRATION_FAILED_MESSAGE)
       }
+      setFailedAttempts((count) => count + 1)
     }
   }
 
@@ -224,16 +229,6 @@ export function OnboardingWizard({ prefill, onSubmittingChange }: OnboardingWiza
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <Button
-          variant="secondary"
-          onClick={handleStartOver}
-          disabled={isSubmitting}
-          className="px-3 py-1 text-sm"
-        >
-          Start over
-        </Button>
-      </div>
       {showRestoredNotice && <RestoredNotice onDismiss={handleDismissRestoredNotice} />}
       <Stepper
         steps={STEPS}
@@ -249,24 +244,30 @@ export function OnboardingWizard({ prefill, onSubmittingChange }: OnboardingWiza
           className="space-y-6 rounded-card bg-white p-6 shadow-sm"
           aria-labelledby="step-heading"
         >
-          <h2
-            id="step-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="flex flex-col text-xl font-semibold focus:outline-none"
-          >
-            <span className="text-sm font-normal text-muted">
-              Step {nav.index + 1} of {STEPS.length}
-              <span className="sr-only">:</span>
-            </span>{' '}
-            {step.title}
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <h2
+              id="step-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className="flex flex-col text-xl font-semibold focus:outline-none"
+            >
+              <span className="text-sm font-normal text-muted">
+                Step {nav.index + 1} of {STEPS.length}
+                <span className="sr-only">:</span>
+              </span>{' '}
+              {step.title}
+            </h2>
+            <Button
+              variant="secondary"
+              onClick={handleStartOver}
+              disabled={isSubmitting}
+              className="shrink-0 px-3 py-1 text-sm"
+            >
+              Start over
+            </Button>
+          </div>
           <StepComponent onEdit={handleEdit} />
-          {submitError && (
-            <p role="alert" className="rounded-card border border-danger bg-danger/5 p-4 text-ink">
-              {submitError}
-            </p>
-          )}
+          {submitError && <FormAlert key={failedAttempts}>{submitError}</FormAlert>}
           <div className="flex gap-3">
             {!nav.isFirst && (
               <Button variant="secondary" onClick={handleBack} disabled={isSubmitting}>

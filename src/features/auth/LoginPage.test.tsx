@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -54,6 +54,24 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid credentials')
     expect(onLogin).not.toHaveBeenCalled()
     expect(localStorage.getItem('auth_token')).toBeNull()
+  })
+
+  it('moves focus to the sign-in error', async () => {
+    mockedLogin.mockRejectedValue(new Error('Invalid credentials'))
+    const { user } = renderLogin()
+    await signIn(user, 'error')
+    expect(await screen.findByRole('alert')).toHaveFocus()
+  })
+
+  it('moves focus to the sign-in error again when another attempt fails the same way', async () => {
+    mockedLogin.mockRejectedValue(new Error('Invalid credentials'))
+    const { user } = renderLogin()
+    await signIn(user, 'error')
+    expect(await screen.findByRole('alert')).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(mockedLogin).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus())
   })
 
   it('disables the button while signing in', async () => {

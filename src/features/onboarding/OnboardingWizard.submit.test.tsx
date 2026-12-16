@@ -113,6 +113,26 @@ describe('OnboardingWizard submit', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome, Jane!' })).toBeInTheDocument()
   })
 
+  it('moves focus to the failure message so keyboard users are not left at the top', async () => {
+    submit.mockRejectedValueOnce(new RegistrationError(FAILURE))
+    const { user } = renderAtReview()
+    await acceptTermsAndSubmit(user)
+
+    const alert = await screen.findByRole('alert')
+    await waitFor(() => expect(alert).toHaveFocus())
+  })
+
+  it('moves focus to the failure message again when a retry fails the same way', async () => {
+    submit.mockRejectedValue(new RegistrationError(FAILURE))
+    const { user } = renderAtReview()
+    await acceptTermsAndSubmit(user)
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus())
+
+    await user.click(submitButton())
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus())
+  })
+
   it('shows a generic failure message and reports an unexpected error', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     const failure = new TypeError('Failed to fetch')

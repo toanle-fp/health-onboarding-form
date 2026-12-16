@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { login, type User } from '../../../assets/auth'
 import { FieldError } from '../../components/form/FieldError'
 import { describedBy, inputClass, labelClass } from '../../components/form/fieldStyles'
+import { FormAlert } from '../../components/form/FormAlert'
 import { Button } from '../../components/ui/Button'
 import { saveToken } from './session'
 
@@ -23,6 +24,9 @@ interface LoginPageProps {
 
 export function LoginPage({ onLogin }: LoginPageProps) {
   const [loginError, setLoginError] = useState<string | null>(null)
+  // The alert's key: each failure mounts a new alert, which takes focus even when the message
+  // is the same as last time.
+  const [failedAttempts, setFailedAttempts] = useState(0)
   const {
     register,
     handleSubmit,
@@ -40,6 +44,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       onLogin(user)
     } catch (error) {
       setLoginError(error instanceof Error && error.message ? error.message : SIGN_IN_FAILED)
+      setFailedAttempts((count) => count + 1)
     }
   }
 
@@ -84,11 +89,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         />
         <FieldError id="login-password-error" message={errors.password?.message} />
       </div>
-      {loginError && (
-        <p role="alert" className="rounded-card border border-danger bg-danger/5 p-4 text-ink">
-          {loginError}
-        </p>
-      )}
+      {loginError && <FormAlert key={failedAttempts}>{loginError}</FormAlert>}
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Signing in…' : 'Sign in'}
       </Button>
