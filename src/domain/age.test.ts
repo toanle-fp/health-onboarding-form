@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getAge } from './age'
+import { getAge, toIsoDate } from './age'
 
 // Always build "today" with local-time constructors: new Date('YYYY-MM-DD') parses as UTC.
 describe('getAge', () => {
@@ -28,5 +28,12 @@ describe('getAge', () => {
 
   it('returns a negative age for a future date', () => {
     expect(getAge('2027-01-01', new Date(2026, 11, 15))).toBeLessThan(0)
+  })
+})
+
+describe('toIsoDate', () => {
+  it('formats a local date as YYYY-MM-DD with zero padding', () => {
+    expect(toIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05')
+    expect(toIsoDate(new Date(2026, 11, 15, 23, 59))).toBe('2026-12-15')
   })
 })
