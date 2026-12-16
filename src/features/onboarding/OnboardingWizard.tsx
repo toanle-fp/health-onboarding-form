@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FormProvider, useForm, type Resolver } from 'react-hook-form'
 import { Button } from '../../components/ui/Button'
+import { clearDraft, getSessionStorage, loadDraft } from './draftStorage'
+import { RestoredNotice } from './RestoredNotice'
 import {
   EMPTY_REGISTRATION,
   getStepSchema,
@@ -10,10 +12,19 @@ import {
 } from './schema'
 import { Stepper } from './Stepper'
 import { STEPS } from './steps'
+import { useDraftPersistence } from './useDraftPersistence'
 import { useWizardNavigation } from './useWizardNavigation'
 
+const START_OVER_CONFIRMATION = 'Clear everything you have entered and start again?'
+
 export function OnboardingWizard() {
-  const nav = useWizardNavigation(STEPS.length)
+  // Read once, before the form is created, so a refresh lands on the same step with the same values.
+  const [draft] = useState(() => loadDraft(getSessionStorage()))
+  const [showRestoredNotice, setShowRestoredNotice] = useState(draft !== null)
+  const nav = useWizardNavigation(
+    STEPS.length,
+    draft ? { index: draft.stepIndex, maxVisitedIndex: draft.maxVisitedIndex } : undefined,
+  )
   const step = STEPS[nav.index]
 
   // useForm picks up new options on every render, so the resolver always validates the step on screen.
@@ -22,11 +33,13 @@ export function OnboardingWizard() {
   )
 
   const form = useForm<RegistrationFormValues, unknown, RegistrationData>({
-    defaultValues: EMPTY_REGISTRATION,
+    defaultValues: draft ? { ...EMPTY_REGISTRATION, ...draft.values } : EMPTY_REGISTRATION,
     resolver,
     mode: 'onTouched',
     reValidateMode: 'onChange',
   })
+
+  useDraftPersistence(form, nav)
 
   // Move focus to the new step's heading so keyboard and screen-reader users know where they are.
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -67,10 +80,30 @@ export function OnboardingWizard() {
     }
   }
 
+  function handleDismissRestoredNotice() {
+    setShowRestoredNotice(false)
+    // The focused Dismiss button disappears; keep keyboard and screen-reader users oriented.
+    headingRef.current?.focus()
+  }
+
+  function handleStartOver() {
+    if (!window.confirm(START_OVER_CONFIRMATION)) return
+    clearDraft(getSessionStorage())
+    form.reset(EMPTY_REGISTRATION)
+    nav.reset()
+    setShowRestoredNotice(false)
+  }
+
   const StepComponent = step.Component
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={handleStartOver} className="px-3 py-1 text-sm">
+          Start over
+        </Button>
+      </div>
+      {showRestoredNotice && <RestoredNotice onDismiss={handleDismissRestoredNotice} />}
       <Stepper
         steps={STEPS}
         index={nav.index}

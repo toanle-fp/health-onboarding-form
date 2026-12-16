@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
-import userEvent, { type UserEvent } from '@testing-library/user-event'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { fillPersonalDetails, stepHeading } from '../../test/wizard'
 import { OnboardingWizard } from './OnboardingWizard'
 
 function setup() {
@@ -9,16 +10,6 @@ function setup() {
   render(<OnboardingWizard />)
   return user
 }
-
-async function fillPersonalDetails(user: UserEvent) {
-  await user.type(screen.getByLabelText('First name'), 'Jane')
-  await user.type(screen.getByLabelText('Last name'), 'Doe')
-  await user.type(screen.getByLabelText('Email'), 'jane@example.com')
-  await user.type(screen.getByLabelText('Phone'), '0412 345 678')
-  await user.type(screen.getByLabelText('Date of birth'), '1996-05-20')
-}
-
-const stepHeading = () => screen.getByRole('heading', { level: 2 })
 
 describe('OnboardingWizard', () => {
   it('stays on step 1 and focuses the first invalid field', async () => {
