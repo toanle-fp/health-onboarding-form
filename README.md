@@ -21,7 +21,7 @@ Trying the mock behaviours:
 
 - **Failed submit:** use an email that ends in `@fail.test` (for example `jane@fail.test`). Submit shows an error, keeps everything you entered, and lets you try again.
 - **Medical clearance:** pick a condition such as Heart Disease. The form asks you to confirm you will bring a clearance, and the success screen reminds you.
-- **Failed login** (once the login page from PR 9 is merged): use the password `error`. Any other password logs you in.
+- **Sign in:** any email with any password signs you in (the mock in `assets/auth.ts`), and the form starts with your name and email filled in. The password `error` makes sign-in fail. Log out clears the token and the draft.
 - **Refresh:** reload the page on any step. You land on the same step with your answers back.
 
 **Troubleshooting (Windows):** run npm from a path with an upper-case drive letter (`C:\...`). With a lower-case `c:\...` working directory, Vitest loads the test files twice and fails with "failed to find the current suite".
@@ -46,7 +46,7 @@ Five steps, one topic each, each short enough to fit on a phone screen: About yo
 
 ### How will you manage state across steps?
 
-One react-hook-form instance holds the whole registration, so going Back never loses data and there is no second store to keep in sync (D2). The step index lives in React state ([useWizardNavigation.ts](src/features/onboarding/useWizardNavigation.ts)). A draft is saved to sessionStorage so a refresh never loses progress: debounced on every change, and straight away on a step change, on `pagehide` and on unmount ([useDraftPersistence.ts](src/features/onboarding/useDraftPersistence.ts)). The draft is cleared after a successful submit and on Start over, and the terms agreement is never saved (D8).
+One react-hook-form instance holds the whole registration, so going Back never loses data and there is no second store to keep in sync (D2). The step index lives in React state ([useWizardNavigation.ts](src/features/onboarding/useWizardNavigation.ts)). A draft is saved to sessionStorage so a refresh never loses progress: debounced on every change, and straight away on a step change, on `pagehide` and on unmount ([useDraftPersistence.ts](src/features/onboarding/useDraftPersistence.ts)). The draft is cleared after a successful submit, on Start over and on Log out, and the terms agreement is never saved (D8).
 
 ### How will you validate user input?
 
@@ -88,6 +88,7 @@ src/
   data/catalog.ts              typed, validated access to assets/
   domain/                      age, phone, name and health rules (plain functions)
   lib/reportError.ts           the one place errors leave the app
+  features/auth/               LoginPage (mock sign-in), prefill from the account
   features/onboarding/
     schema.ts                  zod schemas, types, defaults
     steps.ts, stepTitles.ts    step list
@@ -113,7 +114,7 @@ src/
 | D6  | A condition that needs clearance shows a notice and a required acknowledgement                                             | Uses the asset's flag. Sign-up is not blocked; the success screen reminds the member.                                     |
 | D7  | "None of the above" cannot be combined with a condition                                                                    | Prevents contradictory answers.                                                                                           |
 | D8  | Draft in sessionStorage, restored after a refresh with a notice; cleared on submit and Start over; terms never saved       | A refresh loses nothing. Health data is gone when the tab closes. Trade-off: a new tab starts empty.                      |
-| D9  | Mock login gates the form and pre-fills name and email (PR 9)                                                              | Uses the provided `assets/auth.ts`. Built last as the lowest priority.                                                    |
+| D9  | Mock login gates the form and pre-fills name and email                                                                     | Uses the provided `assets/auth.ts`. Built last as the lowest priority.                                                    |
 | D10 | Tailwind CSS v4 with design tokens in `@theme`, no UI kit                                                                  | Fast to style and no CSS files to maintain; our own markup keeps accessibility in our hands. Trade-off: long class lists. |
 | D11 | Jumping forward in the stepper validates the current step first; going back does not                                       | Otherwise a member could edit a step from Review and skip its rules.                                                      |
 | D12 | The final submit validates everything and opens the first step with an error                                               | Catches a change in one step that breaks a rule tied to another step.                                                     |
