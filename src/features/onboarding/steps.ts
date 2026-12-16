@@ -3,6 +3,7 @@ import type { FieldPath } from 'react-hook-form'
 import type { RegistrationFormValues, StepId } from './schema'
 import { EmergencyContactStep } from './steps/EmergencyContactStep'
 import { HealthStep } from './steps/HealthStep'
+import { MembershipStep } from './steps/MembershipStep'
 import { PersonalDetailsStep } from './steps/PersonalDetailsStep'
 
 export interface StepDefinition {
@@ -38,7 +39,7 @@ export const STEPS: readonly StepDefinition[] = [
   {
     id: 'membership',
     title: 'Choose a membership',
-    Component: Placeholder,
+    Component: MembershipStep,
     fields: ['membershipTierId'],
   },
   { id: 'review', title: 'Review and submit', Component: Placeholder, fields: ['termsAccepted'] },
